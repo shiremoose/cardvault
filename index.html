@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Card API — Collection Tracker</title>
+  <style>
+    :root {
+      --bg-main: #1b2838;
+      --bg-surface: #243447;
+      --bg-input: #15202b;
+      --accent: #4f7cac;
+      --accent-hover: #6290c3;
+      --text-main: #eef3f7;
+      --text-muted: #9eb3c7;
+      --border: #364d66;
+      --success: #3e8e7e;
+      --danger: #b5485d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 {
+      font-size: 1.55rem;
+      font-weight: 600;
+    }
+
+    .stats-bar {
+      display: flex;
+      gap: 20px;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    .stats-bar strong {
+      color: var(--text-main);
+    }
+
+    .panel {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .panel h2 {
+      font-size: 1.05rem;
+      margin-bottom: 12px;
+      color: var(--text-main);
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="url"],
+    input[type="number"],
+    select {
+      background-color: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent-hover);
+    }
+
+    .grow {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    button,
+    .file-label {
+      background-color: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+      display: inline-block;
+    }
+
+    button:hover,
+    .file-label:hover {
+      background-color: var(--accent-hover);
+    }
+
+    button.secondary,
+    .file-label.secondary {
+      background-color: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+    }
+
+    button.secondary:hover,
+    .file-label.secondary:hover {
+      background-color: rgba(255, 255, 255, 0.08);
+    }
+
+    button.success {
+      background-color: var(--success);
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .hint {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    .status {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      padding: 8px 12px;
+      background: var(--bg-input);
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .tab.active {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 0.98rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .card-meta {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .id-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      font-size: 0.72rem;
+    }
+
+    .tag {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .tag.owned {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+      font-family: inherit;
+    }
+
+    .card-controls {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ctrl-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .qty-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-btn {
+      padding: 4px 10px;
+      font-size: 1rem;
+      line-height: 1;
+    }
+
+    .qty-val {
+      min-width: 24px;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--text-muted);
+      grid-column: 1 / -1;
+    }
+
+    .cors-note {
+      font-size: 0.82rem;
+      color: #d6c29f;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>The Card API — Collection Tracker</h1>
+      <div class="stats-bar">
+        <span>Results: <strong id="stat-db">0</strong></span>
+        <span>Unique Owned: <strong id="stat-unique">0</strong></span>
+        <span>Total Copies: <strong id="stat-total">0</strong></span>
+      </div>
+    </header>
+
+    <!-- API Connection Panel -->
+    <section class="panel">
+      <h2>1. Connect Your Card API Key</h2>
+      <div class="row">
+        <input
+          type="password"
+          id="api-key"
+          class="grow"
+          placeholder="Paste your The Card API key (stored locally in your browser)"
+        />
+        <button id="btn-save-key" class="secondary">Save Key</button>
+        <button id="btn-usage" class="secondary">Check Catalog Usage</button>
+      </div>
+      <div class="hint">
+        Key is saved only in your browser's <code>localStorage</code> and sent via the <code>Authorization: Bearer</code> header.
+      </div>
+    </section>
+
+    <!-- Search Panel -->
+    <section class="panel">
+      <h2>2. Search The Card API</h2>
+      <div class="row" style="margin-bottom: 10px;">
+        <select id="endpoint-mode">
+          <option value="sales">Market Sales (/api/v1/market/sales)</option>
+          <option value="family">Catalog Card Family (/api/v1/catalog/card-families/{cfid})</option>
+        </select>
+        <select id="category-filter">
+          <option value="">All Categories</option>
+          <option value="sports">Sports</option>
+          <option value="tcg">TCG</option>
+          <option value="non_sport">Non-Sport</option>
+        </select>
+        <input
+          type="text"
+          id="api-query"
+          class="grow"
+          placeholder="Enter search query (e.g. Jordan, Charizard) or UCID / CFID..."
+        />
+        <button id="btn-fetch">Search API</button>
+      </div>
+      <div class="row">
+        <label for="file-upload" class="file-label secondary">Upload JSON Response</label>
+        <input type="file" id="file-upload" accept=".json" />
+        <button id="btn-export" class="secondary">Export Collection Backup</button>
+        <label for="import-backup" class="file-label secondary">Import Backup</label>
+        <input type="file" id="import-backup" accept=".json" />
+      </div>
+      <div id="status" class="status">Ready. Enter your API key and run a search, or upload a saved JSON response.</div>
+      <div class="cors-note">
+        Note: If your browser blocks direct requests (CORS) when opening <code>index.html</code> as a local file, you can run a quick local server or upload the JSON output directly.
+      </div>
+    </section>
+
+    <!-- Tabs & Local Filter -->
+    <div class="tabs">
+      <button class="tab active" data-tab="results">Search Results</button>
+      <button class="tab" data-tab="owned">My Owned Cards</button>
+      <input
+        type="text"
+        id="local-filter"
+        style="margin-left: auto; min-width: 220px;"
+        placeholder="Filter displayed cards..."
+      />
+    </div>
+
+    <!-- Card Grid -->
+    <main id="card-grid" class="grid">
+      <div class="empty-state">Search The Card API above or switch to "My Owned Cards" to view your saved collection.</div>
+    </main>
+  </div>
+
+  <script>
+    const API_BASE = "https://www.thecardapi.com/api/v1";
+    const KEY_STORAGE = "thecardapi_key_v1";
+    const OWNED_STORAGE = "thecardapi_owned_v1";
+
+    let results = [];
+    let ownedMap = {}; // { key: { qty, condition, notes, card } }
+    let activeTab = "results";
+
+    const apiKeyInput = document.getElementById("api-key");
+    const statusEl = document.getElementById("status");
+    const gridEl = document.getElementById("card-grid");
+    const localFilterInput = document.getElementById("local-filter");
+
+    function init() {
+      apiKeyInput.value = localStorage.getItem(KEY_STORAGE) || "";
+      try {
+        ownedMap = JSON.parse(localStorage.getItem(OWNED_STORAGE)) || {};
+      } catch {
+        ownedMap = {};
+      }
+      updateStats();
+      renderCards();
+    }
+
+    function setStatus(msg) {
+      statusEl.textContent = msg;
+    }
+
+    function saveOwned() {
+      localStorage.setItem(OWNED_STORAGE, JSON.stringify(ownedMap));
+      updateStats();
+    }
+
+    function updateStats() {
+      document.getElementById("stat-db").textContent = results.length;
+      const entries = Object.values(ownedMap).filter((e) => e.qty > 0);
+      document.getElementById("stat-unique").textContent = entries.length;
+      document.getElementById("stat-total").textContent = entries.reduce((s, e) => s + e.qty, 0);
+    }
+
+    function getAuthHeaders() {
+      const key = apiKeyInput.value.trim();
+      if (!key) return {};
+      return {
+        Authorization: `Bearer ${key}`,
+        "X-API-Key": key
+      };
+    }
+
+    document.getElementById("btn-save-key").addEventListener("click", () => {
+      localStorage.setItem(KEY_STORAGE, apiKeyInput.value.trim());
+      setStatus("API key saved to your browser's localStorage.");
+    });
+
+    // Check catalog usage (does not spend a record)
+    document.getElementById("btn-usage").addEventListener("click", async () => {
+      const key = apiKeyInput.value.trim();
+      if (!key) {
+        setStatus("Enter your API key first to check Catalog usage.");
+        return;
+      }
+      setStatus("Checking /api/v1/catalog/usage...");
+      try {
+        const res = await fetch(`${API_BASE}/catalog/usage`, {
+          headers: getAuthHeaders()
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        setStatus(`Catalog usage: ${JSON.stringify(data)}`);
+      } catch (err) {
+        setStatus(`Could not fetch usage (${err.message}).`);
+      }
+    });
+
+    // Normalize items from /market/sales or /catalog/* responses
+    function normalizeRecord(raw, idx) {
+      const ucid = raw.ucid || raw.card_id || "";
+      const cfid = raw.cfid || "";
+      const usid = raw.usid || "";
+      const urid = raw.urid || "";
+      const id = String(ucid || raw.id || cfid || `card-${idx}`);
+
+      const title =
+        raw.title ||
+        raw.name ||
+        raw.card_name ||
+        (raw.player ? `${raw.player} ${raw.year || ""} ${raw.set || ""}`.trim() : "") ||
+        `Card ${id}`;
+
+      const price = raw.price != null ? `$${Number(raw.price).toFixed(2)}` : "";
+      const metaParts = [
+        raw.year,
+        raw.set_name || raw.set,
+        raw.category,
+        raw.platform,
+        raw.grader ? `${raw.grader} ${raw.grade || ""}`.trim() : "",
+        price
+      ].filter(Boolean);
+
+      return {
+        id,
+        title,
+        meta: metaParts.join(" • "),
+        ucid,
+        cfid,
+        usid,
+        urid
+      };
+    }
+
+    function extractArray(json) {
+      if (Array.isArray(json)) return json;
+      if (Array.isArray(json.data)) return json.data;
+      if (Array.isArray(json.sales)) return json.sales;
+      if (Array.isArray(json.cards)) return json.cards;
+      if (Array.isArray(json.items)) return json.items;
+      // Single object (e.g. card-family lookup)
+      if (json && typeof json === "object") return [json];
+      return [];
+    }
+
+    // Fetch from The Card API
+    document.getElementById("btn-fetch").addEventListener("click", async () => {
+      const mode = document.getElementById("endpoint-mode").value;
+      const category = document.getElementById("category-filter").value;
+      const query = document.getElementById("api-query").value.trim();
+
+      let url = "";
+      if (mode === "sales") {
+        const params = new URLSearchParams();
+        if (query) {
+          if (query.startsWith("UC-")) params.set("ucid", query);
+          else if (query.startsWith("CF-")) params.set("cfid", query);
+          else if (query.startsWith("US-")) params.set("usid", query);
+          else if (query.startsWith("UR-")) params.set("urid", query);
+          else params.set("q", query);
+        }
+        if (category) params.set("category", category);
+        params.set("limit", "50");
+        url = `${API_BASE}/market/sales?${params.toString()}`;
+      } else {
+        if (!query) {
+          setStatus("Enter a CFID (e.g. CF-...) to look up a card family.");
+          return;
+        }
+        url = `${API_BASE}/catalog/card-families/${encodeURIComponent(query)}`;
+      }
+
+      setStatus(`Requesting ${url} ...`);
+      try {
+        const res = await fetch(url, { headers: getAuthHeaders() });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        results = extractArray(json).map(normalizeRecord);
+        updateStats();
+        activeTab = "results";
+        document.querySelectorAll(".tab").forEach((t) => {
+          t.classList.toggle("active", t.dataset.tab === "results");
+        });
+        setStatus(`Loaded ${results.length} record(s) from The Card API.`);
+        renderCards();
+      } catch (err) {
+        setStatus(
+          `Request failed (${err.message}). Check your API key, query format, or whether CORS blocked the request.`
+        );
+      }
+    });
+
+    // Upload JSON fallback
+    document.getElementById("file-upload").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const json = JSON.parse(reader.result);
+          results = extractArray(json).map(normalizeRecord);
+          updateStats();
+          setStatus(`Loaded ${results.length} record(s) from ${file.name}.`);
+          renderCards();
+        } catch {
+          setStatus("Invalid JSON file.");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // Export / Import Backup
+    document.getElementById("btn-export").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(ownedMap, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "thecardapi-collection-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("import-backup").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          ownedMap = JSON.parse(reader.result);
+          saveOwned();
+          setStatus("Collection backup imported.");
+          renderCards();
+        } catch {
+          setStatus("Invalid backup file.");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // Collection mutations
+    window.adjustQty = function (id, delta) {
+      const card = results.find((c) => c.id === id) || ownedMap[id]?.card;
+      if (!card) return;
+      const current = ownedMap[id] || { qty: 0, condition: "Raw / NM", card };
+      const nextQty = Math.max(0, current.qty + delta);
+      if (nextQty === 0) {
+        delete ownedMap[id];
+      } else {
+        ownedMap[id] = { ...current, qty: nextQty, card };
+      }
+      saveOwned();
+      renderCards();
+    };
+
+    window.setCondition = function (id, value) {
+      if (!ownedMap[id]) return;
+      ownedMap[id].condition = value;
+      saveOwned();
+    };
+
+    document.querySelectorAll(".tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+        btn.classList.add("active");
+        activeTab = btn.dataset.tab;
+        renderCards();
+      });
+    });
+
+    localFilterInput.addEventListener("input", renderCards);
+
+    function renderCards() {
+      const filter = localFilterInput.value.trim().toLowerCase();
+      let list =
+        activeTab === "owned"
+          ? Object.values(ownedMap).map((e) => e.card)
+          : results;
+
+      if (filter) {
+        list = list.filter(
+          (c) =>
+            c.title.toLowerCase().includes(filter) ||
+            c.meta.toLowerCase().includes(filter) ||
+            (c.ucid && c.ucid.toLowerCase().includes(filter)) ||
+            (c.cfid && c.cfid.toLowerCase().includes(filter))
+        );
+      }
+
+      if (!list.length) {
+        gridEl.innerHTML = `<div class="empty-state">${
+          activeTab === "owned"
+            ? "No owned cards yet. Search the API and click + to add cards to your collection."
+            : "No cards to display yet."
+        }</div>`;
+        return;
+      }
+
+      gridEl.innerHTML = list
+        .slice(0, 120)
+        .map((card) => {
+          const entry = ownedMap[card.id];
+          const qty = entry?.qty || 0;
+          const condition = entry?.condition || "Raw / NM";
+          const safeId = card.id.replace(/'/g, "\\'");
+
+          return `
+            <div class="card">
+              <div class="card-title">${card.title}</div>
+              ${card.meta ? `<div class="card-meta">${card.meta}</div>` : ""}
+              <div class="id-tags">
+                ${qty > 0 ? `<span class="tag owned">Owned (${qty})</span>` : ""}
+                ${card.ucid ? `<span class="tag">${card.ucid}</span>` : ""}
+                ${card.cfid ? `<span class="tag">${card.cfid}</span>` : ""}
+                ${card.usid ? `<span class="tag">${card.usid}</span>` : ""}
+              </div>
+              <div class="card-controls">
+                <div class="ctrl-row">
+                  <div class="qty-box">
+                    <button class="qty-btn secondary" onclick="adjustQty('${safeId}', -1)">−</button>
+                    <span class="qty-val">${qty}</span>
+                    <button class="qty-btn" onclick="adjustQty('${safeId}', 1)">+</button>
+                  </div>
+                  ${
+                    qty === 0
+                      ? `<button class="success" style="padding:5px 10px;font-size:0.8rem;" onclick="adjustQty('${safeId}', 1)">Add</button>`
+                      : `<select style="padding:4px 8px;font-size:0.8rem;" onchange="setCondition('${safeId}', this.value)">
+                          ${["Raw / NM", "Raw / LP", "Raw / MP", "PSA 10", "PSA 9", "BGS 9.5", "SGC 10"]
+                            .map(
+                              (opt) =>
+                                `<option value="${opt}" ${condition === opt ? "selected" : ""}>${opt}</option>`
+                            )
+                            .join("")}
+                        </select>`
+                  }
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    init();
+  </script>
+</body>
+</html>
